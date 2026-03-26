@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pixel Mart — Full Prototype (Single File)</title>
+  <style>
+    :root{
+      --bg-0: #070912;
+      --bg-1: #0f1724;
+      --muted: #9aa4b2;
+      --accent: #7c3aed;
+      --accent-2: #06b6d4;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background:
+        radial-gradient(800px 400px at 10% 10%, rgba(124,58,237,0.06), transparent 6%),
+        radial-gradient(900px 450px at 90% 90%, rgba(6,182,212,0.03), transparent 8%),
+        linear-gradient(180deg,var(--bg-0),var(--bg-1));
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      min-height:100vh;
+      padding:28px;
+    }
+
+    .container{max-width:1280px;margin:0 auto}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{
+      width:56px;height:56px;border-radius:12px;
+      background:linear-gradient(135deg,var(--accent),#ec4899);
+      display:flex;align-items:center;justify-content:center;font-weight:800;color:white;font-size:20px;
+      box-shadow:0 6px 30px rgba(124,58,237,0.12), inset 0 -6px 18px rgba(0,0,0,0.25);
+    }
+    h1{margin:0;font-size:20px}
+    .subtitle{font-size:12px;color:var(--muted)}
+
+    .controls{display:flex;gap:12px;align-items:center}
+    .search-bar{display:flex;gap:8px;align-items:center}
+    input[type="text"], select{
+      background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.04);color:#e6eef8;padding:10px;border-radius:10px;
+      outline:none;min-width:220px;
+    }
+    .btn{background:transparent;border:1px solid rgba(255,255,255,0.06);color:#e6eef8;padding:8px 12px;border-radius:10px;cursor:pointer}
+    .btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));border:none;color:#041025;padding:8px 12px;border-radius:10px}
+
+    .layout{display:grid;grid-template-columns:1fr 340px;gap:22px;margin-top:20px}
+    @media(max-width:1000px){ .layout{grid-template-columns:1fr} }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+      gap:22px;
+    }
+    .card{
+      backdrop-filter: blur(6px);
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      border-radius:18px;padding:0;overflow:hidden;border:1px solid rgba(255,255,255,0.04);
+      transition:transform .28s cubic-bezier(.2,.9,.2,1), box-shadow .28s;
+    }
+    .card:hover{transform:translateY(-10px) scale(1.02);box-shadow:0 26px 60px rgba(2,6,23,0.6)}
+    .card-media{
+      width:100%;height:200px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    }
+    .card-media img{width:100%;height:100%;object-fit:contain;padding:18px;transition:transform .45s}
+    .card:hover .card-media img{transform:scale(1.06)}
+    .card-body{padding:14px}
+    .product-title{font-weight:700;font-size:15px;margin:0 0 6px 0}
+    .meta-row{display:flex;justify-content:space-between;align-items:center}
+    .price{color:var(--accent);font-weight:800}
+    .tags{color:var(--muted);font-size:12px;margin-top:10px}
+    .card-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+
+    .aside > div{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,0.03)}
+    .muted{color:var(--muted);font-size:13px}
+    .cart-item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,0.03)}
+    .cart-total{font-weight:800;color:var(--accent);margin-top:8px}
+
+    .drawer{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:80}
+    .drawer.open{display:flex}
+    .backdrop{position:absolute;inset:0;background:linear-gradient(180deg, rgba(2,6,23,0.6), rgba(2,6,23,0.72));backdrop-filter:blur(4px)}
+    .modal{
+      position:relative;z-index:90;width:92%;max-width:1100px;border-radius:14px;padding:20px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border:1px solid rgba(255,255,255,0.04);
+      transform:translateY(20px) scale(.98);
+      opacity:0;
+      transition:transform .32s cubic-bezier(.2,.9,.2,1), opacity .24s;
+    }
+    .modal.open{transform:translateY(0) scale(1);opacity:1}
+    .modal-grid{display:grid;grid-template-columns:1fr 380px;gap:18px}
+    @media(max-width:900px){ .modal-grid{grid-template-columns:1fr} }
+    .modal-img{width:100%;height:420px;object-fit:contain;border-radius:12px;border:1px solid rgba(255,255,255,0.02);background:rgba(255,255,255,0.03)}
+    .modal-side h2{margin:0 0 6px 0}
+    .rec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+    .rec-card{background:rgba(255,255,255,0.02);padding:8px;border-radius:8px;text-align:center;cursor:pointer;border:1px solid rgba(255,255,255,0.02);transition:transform .18s,box-shadow .18s}
+    .rec-card:hover{transform:translateY(-6px);box-shadow:0 10px 30px rgba(0,0,0,0.6)}
+    .rec-card img{height:72px;width:100%;object-fit:contain;border-radius:6px}
+    footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px}
+
+    /* small utilities */
+    .hidden-sm{display:block}
+    @media(max-width:920px){ .hidden-sm{display:none} }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">PM</div>
+        <div>
+          <h1>Pixel Mart</h1>
+          <div class="subtitle">Dark demo • AI-powered recommendations</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search-bar">
+          <input id="search" type="text" placeholder="Search products, tags, categories..." />
+          <select id="category"><option>All</option></select>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:center">
+          <div id="cart-count" class="muted">0 items</div>
+          <div id="cart-total" class="muted">₹0</div>
+          <button id="checkout" class="btn-primary">Checkout</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout" style="margin-top:22px">
+      <main>
+        <div id="grid" class="grid" aria-live="polite"></div>
+      </main>
+
+      <aside class="aside">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h3 style="margin:0">Filters</h3>
+            <div id="items-count" class="muted">0 items</div>
+          </div>
+          <div id="filters" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"></div>
+        </div>
+
+        <div>
+          <h3 style="margin:0 0 8px 0">Cart</h3>
+          <div id="cart-preview" class="muted">No items in cart.</div>
+          <div id="cart-total-row" class="cart-total" style="display:none"></div>
+        </div>
+
+        <div>
+          <h3 style="margin:0">About</h3>
+          <div class="muted" style="margin-top:8px">Front-end prototype. Recommendations use vector similarity + behavior boosting. Cart persists in localStorage.</div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- modal -->
+    <div id="drawer" class="drawer" role="dialog" aria-modal="true">
+      <div class="backdrop" id="backdrop"></div>
+      <div id="modal" class="modal" aria-hidden="true">
+        <div class="modal-grid">
+          <div>
+            <img id="modal-img" class="modal-img" src="" alt="product" />
+            <div id="modal-rating" class="muted" style="margin-top:8px"></div>
+          </div>
+          <div class="modal-side">
+            <h2 id="modal-name"></h2>
+            <div id="modal-tags" class="muted"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+              <div id="modal-price" style="font-size:20px;color:var(--accent);font-weight:800"></div>
+              <div id="modal-cat" class="muted"></div>
+            </div>
+
+            <div style="margin-top:14px;display:flex;gap:12px">
+              <button id="modal-add" class="btn-primary">Add to cart</button>
+              <button id="modal-close" class="btn">Close</button>
+            </div>
+
+            <div style="margin-top:18px">
+              <h4 style="margin:0 0 8px 0">Recommended</h4>
+              <div id="rec-list" class="rec-grid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer><small>© Pixel Mart — Prototype</small></footer>
+  </div>
+
+  <script>
+    // ---------- Product data (30 items) ----------
+    const sampleProducts = [
+  {
+    id: 1,
+    name: "AeroBlade Laptop 14\"",
+    price: 59999,
+    category: "Laptops",
+    tags: ["14-inch", "lightweight", "i5"],
+    image:
+      "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=60",
+    rating: 4.5,
+  },
+  {
+    id: 2,
+    name: "ProCore Laptop 15\"",
+    price: 84999,
+    category: "Laptops",
+    tags: ["15-inch", "i7", "gaming"],
+    image:
+      "https://images.unsplash.com/photo-1518779578993-ec3579fee39f?auto=format&fit=crop&w=900&q=60",
+    rating: 4.6,
+  },
+  {
+    id: 3,
+    name: "ZenBook Ultraportable",
+    price: 72999,
+    category: "Laptops",
+    tags: ["ultraportable", "ssd", "lightweight"],
+    image:
+      "https://images.unsplash.com/photo-1587825140400-3b0a7c326f7b?auto=format&fit=crop&w=900&q=60",
+    rating: 4.3,
+  },
+  {
+    id: 4,
+    name: "Pulse Wireless Headphones",
+    price: 5999,
+    category: "Audio",
+    tags: ["wireless", "noise-canceling"],
+    image:
+      "https://images.unsplash.com/photo-1518444028601-2d6a7a78c0b0?auto=format&fit=crop&w=900&q=60",
+    rating: 4.4,
+  },
+  {
+    id: 5,
+    name: "Studio USB Microphone",
+    price: 4499,
+    category: "Audio",
+    tags: ["usb", "podcast", "studio"],
+    image:
+      "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=60",
+    rating: 4.2,
+  },
+  {
+    id: 6,
+    name: "Glide Wireless Mouse",
+    price: 999,
+    category: "Accessories",
+    tags: ["wireless", "ergonomic"],
+    image:
+      "https://images.unsplash.com/photo-1580894908360-8d2ef3ffbaaf?auto=format&fit=crop&w=900&q=60",
+    rating: 4.0,
+  },
+  {
+    id: 7,
+    name: "UltraView 24\" Monitor",
+    price: 13499,
+    category: "Monitors",
+    tags: ["24-inch", "1080p"],
+    image:
+      "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=60&sat=-30",
+    rating: 4.1,
+  },
+  {
+    id: 8,
+    name: "RGB Mechanical Keyboard",
+    price: 4999,
+    category: "Accessories",
+    tags: ["mechanical", "rgb"],
+    image:
+      "https://images.unsplash.com/photo-1585155771810-8a9e4a5a8a1a?auto=format&fit=crop&w=900&q=60",
+    rating: 4.5,
+  },
+  {
+    id: 9,
+    name: "Rapid NVMe SSD 1TB",
+    price: 7999,
+    category: "Storage",
+    tags: ["1TB", "nvme", "ssd"],
+    image:
+      "https://images.unsplash.com/photo-1580894908361-0b79f0f1b0f3?auto=format&fit=crop&w=900&q=60",
+    rating: 4.7,
+  },
+  {
+    id: 10,
+    name: "ClipCam HD Webcam",
+    price: 2499,
+    category: "Accessories",
+    tags: ["webcam", "1080p"],
+    image:
+      "https://images.unsplash.com/photo-1580894908362-5b7ef8f1a9b3?auto=format&fit=crop&w=900&q=60",
+    rating: 4.0,
+  },
+  {
+    id: 11,
+    name: "TechPro Smartwatch",
+    price: 6999,
+    category: "Tech",
+    tags: ["smartwatch", "bluetooth"],
+    image: "https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?auto=format&fit=crop&w=900&q=60",
+    rating: 4.2
+  },
+  {
+    id: 12,
+    name: "Photon Bluetooth Speaker",
+    price: 2999,
+    category: "Tech",
+    tags: ["speaker", "wireless"],
+    image: "https://images.unsplash.com/photo-1585386959984-a4155224a1ad?auto=format&fit=crop&w=900&q=60",
+    rating: 4.1
+  },
+  {
+    id: 13,
+    name: "Smart LED Bulb",
+    price: 899,
+    category: "Tech",
+    tags: ["smart", "led"],
+    image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=60",
+    rating: 4.0
+  },
+  {
+    id: 14,
+    name: "Grocery Wheat Flour",
+    price: 359,
+    category: "Grocery",
+    tags: ["atta", "flour"],
+    image: "https://images.unsplash.com/photo-1604909052947-94a5c1d37afb?auto=format&fit=crop&w=900&q=60",
+    rating: 4.4
+  },
+  {
+    id: 15,
+    name: "Organic Rice",
+    price: 699,
+    category: "Grocery",
+    tags: ["rice", "organic"],
+    image: "https://images.unsplash.com/photo-1603898037225-de4331f7ae71?auto=format&fit=crop&w=900&q=60",
+    rating: 4.6
+  },
+  {
+    id: 16,
+    name: "Fresh Sugar Pack",
+    price: 59,
+    category: "Grocery",
+    tags: ["sugar", "sweetener"],
+    image: "https://images.unsplash.com/photo-1608571428520-48f2e3dc68f1?auto=format&fit=crop&w=900&q=60",
+    rating: 4.3
+  },
+  {
+    id: 17,
+    name: "Cooking Oil Premium",
+    price: 189,
+    category: "Grocery",
+    tags: ["oil", "cooking"],
+    image: "https://images.unsplash.com/photo-1604908177728-2f6a4e9c6db1?auto=format&fit=crop&w=900&q=60",
+    rating: 4.2
+  },
+  {
+    id: 18,
+    name: "Fresh Tea Leaves",
+    price: 249,
+    category: "Grocery",
+    tags: ["tea", "beverage"],
+    image: "https://images.unsplash.com/photo-1507914372368-b2b085b925a1?auto=format&fit=crop&w=900&q=60",
+    rating: 4.7
+  },
+  {
+    id: 19,
+    name: "Notebook A5",
+    price: 89,
+    category: "Stationery",
+    tags: ["notebook", "paper"],
+    image: "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=900&q=60",
+    rating: 4.1
+  },
+  {
+    id: 20,
+    name: "Gel Pen Pack",
+    price: 49,
+    category: "Stationery",
+    tags: ["pen", "writing"],
+    image: "https://images.unsplash.com/photo-1588776814546-1ffcf47267dd?auto=format&fit=crop&w=900&q=60",
+    rating: 4.0
+  },
+  {
+    id: 21,
+    name: "Highlighter Set",
+    price: 129,
+    category: "Stationery",
+    tags: ["marker", "highlight"],
+    image: "https://images.unsplash.com/photo-1581078420378-54a09b59cf1c?auto=format&fit=crop&w=900&q=60",
+    rating: 4.5
+  },
+  {
+    id: 22,
+    name: "Stapler & Pins",
+    price: 79,
+    category: "Stationery",
+    tags: ["stapler", "office"],
+    image: "https://images.unsplash.com/photo-1616628182506-6bc80b6a3d3c?auto=format&fit=crop&w=900&q=60",
+    rating: 4.3
+  },
+  {
+    id: 23,
+    name: "A4 Printing Sheets",
+    price: 299,
+    category: "Stationery",
+    tags: ["paper", "A4"],
+    image: "https://images.unsplash.com/photo-1527176930608-09cb256ab504?auto=format&fit=crop&w=900&q=60",
+    rating: 4.6
+  },
+  {
+    id: 24,
+    name: "Bluetooth Earbuds",
+    price: 1499,
+    category: "Tech",
+    tags: ["earbuds", "wireless"],
+    image: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=900&q=60",
+    rating: 4.4
+  },
+  {
+    id: 25,
+    name: "Portable Power Bank",
+    price: 1299,
+    category: "Tech",
+    tags: ["powerbank", "portable"],
+    image: "https://images.unsplash.com/photo-1585386959984-a4155224a1ad?auto=format&fit=crop&w=900&q=60",
+    rating: 4.2
+  },
+  {
+    id: 26,
+    name: "Wireless Charger Pad",
+    price: 899,
+    category: "Tech",
+    tags: ["charger", "wireless"],
+    image: "https://images.unsplash.com/photo-1590152825451-d3881b9e0b10?auto=format&fit=crop&w=900&q=60",
+    rating: 4.1
+  },
+  {
+    id: 27,
+    name: "Smart Home Plug",
+    price: 1199,
+    category: "Tech",
+    tags: ["smart", "plug"],
+    image: "https://images.unsplash.com/photo-1589476994124-90a9f72ab1df?auto=format&fit=crop&w=900&q=60",
+    rating: 4.3
+  },
+  {
+    id: 28,
+    name: "VR Headset Basic",
+    price: 3499,
+    category: "Tech",
+    tags: ["vr", "gaming"],
+    image: "https://images.unsplash.com/photo-1587202372775-9890c65ea8fb?auto=format&fit=crop&w=900&q=60",
+    rating: 4.4
+  },
+  {
+    id: 29,
+    name: "USB-C Fast Cable",
+    price: 299,
+    category: "Tech",
+    tags: ["cable", "charging"],
+    image: "https://images.unsplash.com/photo-1580894908361-0b79f0f1b0f3?auto=format&fit=crop&w=900&q=60",
+    rating: 4.0
+  },
+  {
+    id: 30,
+    name: "Mini Tripod Stand",
+    price: 499,
+    category: "Tech",
+    tags: ["tripod", "camera"],
+    image: "https://images.unsplash.com/photo-1539887462550-5e1097a1c4c6?auto=format&fit=crop&w=900&q=60",
+    rating: 4.2
+  }
+];
+
+    // ---------- Helpers & state ----------
+    let CART = JSON.parse(localStorage.getItem('pm_cart')||'[]');
+    let userHistory = JSON.parse(localStorage.getItem('pm_history')||'[]'); // store viewed product ids
+
+    const grid = document.getElementById('grid');
+    const filtersEl = document.getElementById('filters');
+    const catSelect = document.getElementById('category');
+    const searchInput = document.getElementById('search');
+    const itemsCount = document.getElementById('items-count');
+    const cartCountEl = document.getElementById('cart-count');
+    const cartPreview = document.getElementById('cart-preview');
+    const cartTotalEl = document.getElementById('cart-total');
+    const cartTotalRow = document.getElementById('cart-total-row');
+
+    function formatPrice(n){ return '₹' + n.toLocaleString('en-IN') }
+    function uniq(arr){ return Array.from(new Set(arr)) }
+    const CATEGORIES = uniq(sampleProducts.map(p=>p.category));
+
+    // ---------- AI v2 similarity (weighted + behavior) ----------
+    function similarityScore(a, b, userHistoryLocal = []) {
+      const maxPrice = 99999;
+      const priceA = a.price / maxPrice;
+      const priceB = b.price / maxPrice;
+
+      const categories = [...new Set(sampleProducts.map(p => p.category))];
+      const catIndexA = categories.indexOf(a.category);
+      const catIndexB = categories.indexOf(b.category);
+      const catVecA = categories.map((_, i) => (i === catIndexA ? 1 : 0));
+      const catVecB = categories.map((_, i) => (i === catIndexB ? 1 : 0));
+
+      const allTags = [...new Set(sampleProducts.flatMap(p => p.tags))];
+      const tagVecA = allTags.map(t => (a.tags.includes(t) ? 1 : 0));
+      const tagVecB = allTags.map(t => (b.tags.includes(t) ? 1 : 0));
+
+      const behaviorBoost = userHistoryLocal.includes(b.id) ? 0.15 : 0;
+
+      const vecA = [priceA * 0.3, ...catVecA.map(x => x * 0.4), ...tagVecA.map(x => x * 0.6)];
+      const vecB = [priceB * 0.3, ...catVecB.map(x => x * 0.4), ...tagVecB.map(x => x * 0.6)];
+
+      function dot(u, v) { return u.reduce((s, x, i) => s + x * v[i], 0); }
+      function mag(u) { return Math.sqrt(u.reduce((s, x) => s + x * x, 0)); }
+
+      const cosine = dot(vecA, vecB) / ((mag(vecA) * mag(vecB)) || 1);
+
+      return cosine + behaviorBoost;
+    }
+
+    // ---------- Render grid ----------
+    function renderGrid(list){
+      grid.innerHTML = '';
+      list.forEach(p=>{
+        const el = document.createElement('div'); el.className='card';
+        el.innerHTML = `
+          <div class="card-media" data-id="${p.id}">
+            <img src="${p.image}" alt="${p.name}" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <h3 class="product-title">${p.name}</h3>
+            <div class="meta-row"><div class="price">${formatPrice(p.price)}</div><div class="muted">${p.category}</div></div>
+            <div class="tags muted">${(p.tags||[]).join(' • ')}</div>
+            <div class="card-actions">
+              <button class="btn add-btn" data-id="${p.id}">Add</button>
+              <button class="btn btn-primary view-btn" data-id="${p.id}">View</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(el);
+      });
+      document.querySelectorAll('.add-btn').forEach(b=>b.addEventListener('click',onAdd));
+      document.querySelectorAll('.view-btn').forEach(b=>b.addEventListener('click',onView));
+      // make clicking the image open product too
+      document.querySelectorAll('.card-media').forEach(md=>md.addEventListener('click',(e)=>{ const id=Number(md.dataset.id); openModalById(id);}))
+
+      itemsCount.textContent = list.length + ' items';
+    }
+
+    function populateFilters(){
+      filtersEl.innerHTML = '';
+      ['All',...CATEGORIES].forEach(c=>{
+        const btn = document.createElement('button');
+        btn.className = 'btn';
+        btn.textContent = c;
+        btn.dataset.cat = c;
+        btn.addEventListener('click',()=>{ catSelect.value = c; applyFilters(); });
+        filtersEl.appendChild(btn);
+        const opt = document.createElement('option'); opt.value=c; opt.textContent=c; catSelect.appendChild(opt);
+      });
+    }
+
+    // ---------- cart ----------
+    function saveCart(){
+      localStorage.setItem('pm_cart', JSON.stringify(CART));
+      updateCartUI();
+    }
+    function updateCartUI(){
+      cartCountEl.textContent = `${CART.length} item${CART.length!==1?'s':''}`;
+      const total = CART.reduce((s,i)=>s+i.price,0);
+      cartTotalEl.textContent = formatPrice(total);
+      if(CART.length===0){
+        cartPreview.innerHTML = '<div class="muted">No items in cart.</div>';
+        cartTotalRow.style.display = 'none';
+      } else {
+        cartPreview.innerHTML = CART.map(it=>`<div class="cart-item"><div style="max-width:160px;overflow:hidden;text-overflow:ellipsis">${it.name}</div><div>${formatPrice(it.price)}</div></div>`).join('');
+        cartTotalRow.style.display = 'block';
+        cartTotalRow.textContent = 'Total: ' + formatPrice(total);
+      }
+    }
+    function onAdd(e){
+      const id = Number(e.currentTarget.dataset.id);
+      const p = sampleProducts.find(x=>x.id===id);
+      CART.push(p);
+      saveCart();
+      e.currentTarget.animate([{transform:'scale(1)'},{transform:'scale(.96)'},{transform:'scale(1)'}],{duration:140, easing:'ease-out'});
+    }
+
+    // ---------- search & filters ----------
+    function applyFilters(){
+      const q = searchInput.value.trim().toLowerCase();
+      const cat = catSelect.value;
+      const filtered = sampleProducts.filter(p=>{
+        const matchesQ = [p.name,p.category,...(p.tags||[])].join(' ').toLowerCase().includes(q);
+        const matchesCat = cat==='All' || p.category===cat;
+        return matchesQ && matchesCat;
+      });
+      renderGrid(filtered);
+    }
+    searchInput.addEventListener('input',applyFilters);
+    catSelect.addEventListener('change',applyFilters);
+
+    // ---------- modal & recommendations ----------
+    const drawer = document.getElementById('drawer');
+    const modal = document.getElementById('modal');
+    const modalImg = document.getElementById('modal-img');
+    const modalName = document.getElementById('modal-name');
+    const modalTags = document.getElementById('modal-tags');
+    const modalPrice = document.getElementById('modal-price');
+    const modalCat = document.getElementById('modal-cat');
+    const recList = document.getElementById('rec-list');
+    const modalRating = document.getElementById('modal-rating');
+
+    let current = null;
+
+    function getRecommendations(selected){
+      const others = sampleProducts.filter(p=>p.id!==selected.id);
+      const scored = others.map(p=>({p,score:similarityScore(selected,p,userHistory)})).sort((a,b)=>b.score-a.score).slice(0,8).map(x=>({...x.p,score:x.score}));
+      return scored.slice(0,4);
+    }
+
+    function openDrawer(){
+      drawer.classList.add('open');
+      setTimeout(()=>modal.classList.add('open'),10);
+    }
+    function closeDrawer(){
+      modal.classList.remove('open');
+      setTimeout(()=>drawer.classList.remove('open'),260);
+    }
+    document.getElementById('backdrop').addEventListener('click',closeDrawer);
+    document.getElementById('modal-close').addEventListener('click',closeDrawer);
+    document.getElementById('modal-add').addEventListener('click',()=>{
+      if(current){ CART.push(current); saveCart(); closeDrawer(); alert(current.name + ' added to cart'); }
+    });
+
+    function onView(e){
+      const id = Number(e.currentTarget.dataset.id);
+      openModalById(id);
+      // subtle button pulse
+      e.currentTarget.animate([{transform:'scale(1)'},{transform:'scale(.97)'},{transform:'scale(1)'}],{duration:160});
+    }
+
+    function openModalById(id){
+      const p = sampleProducts.find(x=>x.id===id);
+      if(!p) return;
+      current = p;
+      modalImg.src = p.image;
+      modalName.textContent = p.name;
+      modalTags.textContent = (p.tags||[]).join(' • ');
+      modalPrice.textContent = formatPrice(p.price);
+      modalCat.textContent = p.category;
+      modalRating.textContent = 'Rating: ' + (p.rating || '--') + ' ⭐';
+
+      // save to user history for behavior boost
+      if(!userHistory.includes(p.id)){
+        userHistory.push(p.id);
+        localStorage.setItem('pm_history', JSON.stringify(userHistory));
+      }
+
+      // render recommendations
+      const recs = getRecommendations(p);
+      recList.innerHTML = recs.map(r=>`
+        <div class="rec-card" data-id="${r.id}">
+          <img src="${r.image}" alt="${r.name}" />
+          <div style="margin-top:8px;font-weight:700;font-size:13px">${r.name}</div>
+          <div class="muted" style="margin-top:6px">${formatPrice(r.price)}</div>
+        </div>
+      `).join('');
+
+      // attach rec clicks after DOM
+      setTimeout(()=>{ document.querySelectorAll('.rec-card').forEach(rc=>rc.addEventListener('click', (ev)=>{ const nid = Number(rc.dataset.id); openModalById(nid); })); }, 50);
+
+      openDrawer();
+    }
+
+    // ---------- init ----------
+    populateFilters();
+    renderGrid(sampleProducts);
+    updateCartUI();
+
+    // expose for debugging
+    window.PM = { products: sampleProducts, CART, openModalById, getRecommendations };
+  </script>
+</body>
+</html>
